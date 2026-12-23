@@ -2,6 +2,44 @@
 
 Tarih: 23 Aralık 2026. Piyasa verileri Binance'in herkese açık API'sinden alındı. Bu belge yatırım tavsiyesi değildir; geçmiş sonuçlar geleceği garanti etmez.
 
+## 0. Hedef: gram altın biriktirmek
+
+**Başarı ölçüsü dolar veya TL değil, altın miktarıdır.** Hiç işlem yapmamak, yani altında durmak, %0 demektir. Hedef yılda %10–15 daha fazla altın.
+
+### Seçilen yaklaşım: altın çekirdek + trendde BTC
+- Sermayenin çoğu (öneri: %70) **her zaman altın tokenında** durur.
+- Kalan %30, BTC/altın oranı 100 günlük ortalamasının üstündeyse BTC'ye geçer, altına inince altına döner. Sinyal için %3 tampon var.
+- BTC'de kazanılan fark altına çevrilir. USDT yalnızca işlem anında köprüdür, bekleme yeri değildir.
+
+### Altın cinsinden test
+Gerçek altın (COMEX) ve BTC, Eylül 2014 – Aralık 2026. BTC↔altın çevrimi başına %0,30 maliyet. Kod: `research/backtest_gold.py`. Kural 2020 sonrası veriye bakılarak seçildi; 2014–2020 dönemi seçimde kullanılmadı.
+
+| Trendde BTC payı | Yıllık gram artışı 2014–20 | 2020–26 | En büyük gram kaybı 2014–20 / 2020–26 |
+|---|---|---|---|
+| %10 | %8,1 | %5,1 | -%10 / -%8 |
+| %20 | %14,9 | %8,2 | -%18 / -%15 |
+| **%30** | **%20,6** | **%12,4** | **-%29 / -%18** |
+| %50 | %32,3 | %19,0 | -%44 / -%29 |
+| %100 | %56,5 | %33,7 | -%70 / -%52 |
+| Hep BTC | %59,0 | %12,6 | -%83 / -%76 |
+
+%30 pay için yıl yıl gram değişimi: 2015 +%9, 2016 +%24, 2017 +%119, 2018 -%17, 2019 +%26, 2020 +%36, 2021 +%35, 2022 -%11, 2023 +%15, 2024 +%16, **2025 -%2, 2026 -%1**.
+
+**Doğru beklenti**
+- Getiri düzenli gelmez. 2020–26'da bir yıllık dönemlerin %36'sı gram kaybıyla bitti; medyan yalnızca +%3. Ortalamayı birkaç güçlü BTC yükselişi taşıyor.
+- 2020–26 verisinden yeniden örneklemeyle (30 günlük bloklar) 3 yıllık sonuç: yıllık -%3 ile +%31 arası (%90 aralık), medyan %12. Gram kaybetme olasılığı ~%9, yılda %10'u geçme olasılığı ~%57. 2018–26 verisiyle bunlar ~%18 ve ~%43.
+- PAXG verisiyle aynı dönem %8,7 çıkıyor; fark, 100 günlük ısınma süresinin 2020 sonundaki yükselişi kaçırmasından geliyor.
+- 30–200 günlük pencerelerin hepsi iki dönemde de artıda: 2020–26'da %7,1–13,3.
+- BTC'nin altına karşı bir daha uzun süre yükselmemesi halinde bu yöntem gram biriktirmez. Asıl varsayım budur.
+
+### Altın tokenı altını takip ediyor mu?
+| | Eylül 2020'den beri token / altın | COMEX farkı (medyan, %5–%95) | Haftalık korelasyon |
+|---|---|---|---|
+| PAXG | +%81,3 / +%82,3 | -%0,27 (-%1,85 … +%0,95) | 0,94 |
+| XAUT (Mart 2026'dan beri) | -%18,4 / -%17,6 | -%0,68 (-%1,99 … +%0,42) | 0,96 |
+
+Kıyas vadeli kontratla ve farklı kapanış saatleriyle yapıldı; farkın bir kısmı bundan kaynaklanır. Uzun vadede takip iyi, kısa süreli sapmalar oluyor. Her iki token da 1 ons fiziksel altına dayanır ve ihraççı riski taşır. İkincil kaynaklara göre PAXG New York düzenlemesine tabi Paxos tarafından çıkarılıyor ve rezerv raporları daha sık; XAUT daha likit. Öneri: **ana birikim PAXG**, XAUT fiyat sağlaması ve yedek. Paxos'un güncel rezerv raporu canlıya geçmeden okunmalı.
+
 ## 1. Özet kararlar
 
 | Konu | Öneri | Neden |
@@ -9,7 +47,7 @@ Tarih: 23 Aralık 2026. Piyasa verileri Binance'in herkese açık API'sinden al�
 | Piyasa | Sadece spot; kaldıraç ve vadeli yok | Tasfiye riski olmaz |
 | İşlem yolu | BTC/USDT + altın/USDT (iki bacak) | Doğrudan PAXG/BTC çok sığ |
 | Altın tokenı | Sinyal PAXG, işlem PAXG veya XAUT (yapılandırılabilir) | PAXG geçmişi uzun, XAUT şu an daha likit |
-| Strateji | Günlük kapanışa dayalı trend; kıyas ölçütü bantlı 50/50 | Düşük işlem sayısı, testte en iyi risk/getiri |
+| Strateji | %70 sabit altın + %30 trendde BTC; kıyas ölçütü altını tutmak | Hedef gram artışı (bölüm 0) |
 | Panel | Next.js, Vercel (`fra1`) + Postgres | Vercel'in güçlü olduğu iş |
 | Emir gönderen işçi | Sabit IP'li küçük bir VPS | API anahtarı IP'ye kilitlenebilir |
 | İlk canlı aşama | Kâğıt işlem, testnet, sonra çok küçük sermaye | Hatanın bedelini düşük tutar |
@@ -31,7 +69,9 @@ Tarih: 23 Aralık 2026. Piyasa verileri Binance'in herkese açık API'sinden al�
 - **Token, altının kendisi değildir.** 13 Nisan 2024'te PAXG/USDT bir saat içinde 2.389'dan 3.295'e çıktı ve birkaç saatte 2.400 civarına döndü. Bot böyle bir anda piyasa emri verirse ciddi zarar eder. Fiyat sağlaması (bölüm 5) bu yüzden zorunlu.
 - XAUT ile PAXG arasındaki fark -50 ile +23 bp arasında gezindi.
 
-## 3. Strateji testleri
+## 3. İlk testler (dolar cinsinden)
+
+> Hedef gram altına çevrildiği için strateji seçimi artık bölüm 0'a dayanıyor. Bu bölüm, sık al-satın neden elendiğini gösteren arka plandır.
 
 28 Ağustos 2020 – 21 Aralık 2026, günlük veri. Sinyal kapanışta hesaplanır, işlem ertesi günün açılışında yapılır. Bacak başına 15 bp maliyet (komisyon + kayma). Kod: `research/backtest.py`.
 
@@ -95,7 +135,7 @@ Ana tablolar: `candles`, `signals`, `orders`, `fills`, `balances`, `bot_state`, 
 1. Karar önce veritabanına yazılır, sonra emir gönderilir. Bir gün + strateji için tek karar (benzersiz kısıt) ve tek çalışan işçi (veritabanı kilidi).
 2. Zaman aşımı veya 5xx "başarısız" demek değildir; Binance bunu "durum bilinmiyor" diye tanımlar. Önce `newClientOrderId` ile sorgulanır, sonuç netleşmeden yeniden gönderilmez. Aynı kimlik, ilk emir dolduktan sonra tekrar kabul edilebildiği için kör tekrar **çift alım** yapabilir.
 3. Her döngüde borsa bakiyesi ile veritabanı karşılaştırılır; uyuşmazsa bot durur ve uyarır.
-4. Fiyat sınırlı emir (LIMIT IOC) kullanılır. Kısmi dolum ve ilk bacağın dolup ikincinin dolmaması ayrı durumlar olarak ele alınır: yarıda kalırsa para USDT'de bekler.
+4. Fiyat sınırlı emir (LIMIT IOC) kullanılır. Kısmi dolum ve ilk bacağın dolup ikincinin dolmaması ayrı durumlar olarak ele alınır: yarıda kalırsa ikinci bacak sınırlı fiyatla tekrar denenir ve uyarı gönderilir.
 5. Miktarlar borsanın `LOT_SIZE`, `PRICE_FILTER` ve `NOTIONAL` (5 USDT) filtrelerine göre yuvarlanır.
 
 **Koruma sınırları (başlangıç önerisi)**
@@ -103,8 +143,8 @@ Ana tablolar: `candles`, `signals`, `orders`, `fills`, `balances`, `bot_state`, 
 - Veri 5 dakikadan eskiyse veya eksik mum varsa işlem yapılmaz.
 - Beklenen kayma 20 bp'yi aşarsa emir bölünür veya ertelenir.
 - Günde en fazla 4 emir; bot sermayesi için üst sınır.
-- Tepe değerden -%25 düşüşte yeni alım durur, insan onayı beklenir.
-- Panelde iki ayrı düğme: "Durdur" ve "Durdur + USDT'ye çevir".
+- Altın cinsinden tepe değerden -%25 düşüşte BTC alımı durur, sermaye altında kalır, insan onayı beklenir.
+- Panelde iki ayrı düğme: "Durdur" ve "Durdur + hepsini altına çevir".
 
 **Güvenlik**
 - Bot için ayrı alt hesap (hesap uygunsa) ve ayrı API anahtarı. **Çekim izni kapalı**, IP kısıtlaması açık.
@@ -136,10 +176,8 @@ Testnet yaklaşık ayda bir sıfırlanır; altın paritelerinin orada bulunduğu
 ## 8. Karar bekleyen sorular
 
 1. Hesap Binance.com'da mı, Binance TR'de mi? Hangi ülkede yerleşiksiniz?
-2. Yaklaşık başlangıç sermayesi ve kabul edilebilir en büyük düşüş (ör. -%20 / -%35 / -%50)?
-3. Bot düşüş dönemlerinde USDT'de bekleyebilir mi, yoksa hep BTC veya altında mı kalmalı?
-4. Başarı ölçüsü dolar mı, BTC miktarı mı, TL mi?
-5. Emir gönderen kısım için küçük bir VPS uygun mu?
+2. Yaklaşık başlangıç sermayesi ve kabul edilebilir en büyük **gram** kaybı (BTC payını belirler: %20 / %30 / %50)?
+3. Emir gönderen kısım için küçük bir VPS uygun mu?
 
 ## Kaynaklar
 
